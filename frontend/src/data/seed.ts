@@ -12,12 +12,14 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
     { "id": 2, "status": "待确认", "pending": true, "abnormal": true, "捆包名称": "product-detail", "文件数量": 45, "总体积": "8.2MB", "登记编号": "BUND-0002", "负责人": "zhangsan", "生效版本": "1.2.1", "附注": "商品详情页捆包过大" },
     { "id": 3, "status": "已确认", "pending": false, "abnormal": false, "捆包名称": "search-bundle", "文件数量": 22, "总体积": "3.1MB", "登记编号": "BUND-0003", "负责人": "lisi", "生效版本": "1.3.0", "附注": "搜索页捆包已优化" },
     { "id": 4, "status": "已确认", "pending": false, "abnormal": false, "捆包名称": "common-shared", "文件数量": 30, "总体积": "5.0MB", "登记编号": "BUND-0004", "负责人": "wangwu", "生效版本": "1.3.0", "附注": "跨页面共享捆包" },
+    { "id": 5, "status": "待确认", "pending": true, "abnormal": true, "捆包名称": "route-atlas-profile", "文件数量": 3, "总体积": "2KB", "登记编号": "BUND-0005", "负责人": "zhangsan", "生效版本": "1.2.1", "附注": "现场路线图册沿线剖面分片 profile.js；生产预览漏分片时原 .js 地址返回 200 整页 HTML，证据见图册资源复核清单" },
   ],
   "chunk": [
     { "id": 1, "status": "草稿", "pending": true, "abnormal": false, "分片编号": "CHUN-0001", "所属捆包": "vendor-utils", "分片尺寸": "128KB", "登记编号": "CHUN-0001", "负责人": "zhangsan", "生效版本": "1.2.0", "附注": "lodash子集分片" },
     { "id": 2, "status": "待确认", "pending": true, "abnormal": true, "分片编号": "CHUN-0002", "所属捆包": "product-detail", "分片尺寸": "512KB", "登记编号": "CHUN-0002", "负责人": "zhangsan", "生效版本": "1.2.1", "附注": "图片组件分片体积大" },
     { "id": 3, "status": "已确认", "pending": false, "abnormal": false, "分片编号": "CHUN-0003", "所属捆包": "search-bundle", "分片尺寸": "64KB", "登记编号": "CHUN-0003", "负责人": "lisi", "生效版本": "1.3.0", "附注": "搜索结果分片" },
     { "id": 4, "status": "已确认", "pending": false, "abnormal": false, "分片编号": "CHUN-0004", "所属捆包": "common-shared", "分片尺寸": "200KB", "登记编号": "CHUN-0004", "负责人": "wangwu", "生效版本": "1.3.0", "附注": "公共组件分片" },
+    { "id": 5, "status": "待确认", "pending": true, "abnormal": true, "分片编号": "CHUN-0005", "所属捆包": "route-atlas-profile", "分片尺寸": "0.4KB", "登记编号": "CHUN-0005", "负责人": "zhangsan", "生效版本": "1.2.1", "附注": "现场路线图册沿线剖面分片 profile.js；曾被 200 HTML 兜底响应冒充，恢复后与原发行分片一致" },
   ],
   "waterfall": [
     { "id": 1, "status": "草稿", "pending": true, "abnormal": false, "请求编号": "WATE-0001", "资源路径": "/api/home/config", "耗时毫秒": 350, "登记编号": "WATE-0001", "负责人": "zhangsan", "生效版本": "1.2.0", "附注": "主配置接口" },

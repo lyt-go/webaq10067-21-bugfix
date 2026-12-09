@@ -70,3 +70,28 @@ npm run build
 - 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
   `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
 - 想回到初始数据：清掉浏览器里 `perf-profile-desk:entries` 这一项，或调用 `resetModule(模块)`。
+
+## 现场路线图册与资源复核链路
+
+- `frontend/desk.html` 是独立的「现场路线图册」页（Vite 多页入口之一），
+  `frontend/desk.js` 只在点击「查看沿线剖面」时才动态加载根目录的真实分片
+  `frontend/profile.js`；打开图册本身不传输分片。
+- 图册按**实际响应证据**判定资源：HTTP 状态码 + `Content-Type`（模块 MIME）+
+  响应体 sniff（整页 HTML / JS 模块）+ 原发行分片签名。HTTP 200 但返回整页 HTML
+  的预览兜底会被判为失败，并保留浏览器原生 MIME 错误作为旁证。
+- 证据与复测/批准材料写在与工作台共享的 localStorage 键
+  `perf-profile-desk:atlas-review:v1`（结构见 `frontend/src/data/atlas-review.ts`，
+  规则见 `frontend/src/domain/atlas.ts`）。
+- 工作台「资源捆包」页（`/bundle#atlas-review`，侧栏「图册复核清单」，
+  兼容深链 `/atlas-review`）渲染「图册资源复核清单」：
+  - 清单与图册失败面板读取同一批证据，编号与判定一致；
+  - 复测申请从旧失败记录提交，按 `retest:<证据id>` 幂等，重复提交不新增申请或原请求；
+    同一次复测可跨多笔响应；
+  - 原申请永久钉住先前失败响应（`originalEvidenceId`），复核人批准范围单独指向一笔
+    真实 JavaScript 响应（`approval.approvedEvidenceId` + 批准人身份），两块分别可见；
+    后一笔 JS 成功不会把旧的 200-HTML 记录改写为「原已验证通过」；
+  - 刷新/重开后批准人与批准范围仍在；原申请失效时可「为这次真资源重新开单」，
+    旧单保留可查。
+- `vite.config.ts` 中的深链守卫把 `/profile` 等已登记工作台路径在 dev 中间件层
+  改写为 `/index.html`，避免根目录 `profile.js` 被 Vite 的无扩展名 JS 解析抢占
+  `/profile` 深链；`/profile.js` 原地址不受影响。

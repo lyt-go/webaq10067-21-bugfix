@@ -1,3 +1,81 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>现场路线图册</title></head>
-<body><nav><a href="/">返回工作台</a></nav><main><h1>现场路线图册</h1><p>北岭步道 · 三段观察路线</p><button id="open">查看沿线剖面</button><section id="profile" aria-live="polite"></section></main><script type="module" src="./desk.js"></script></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>现场路线图册</title>
+  <style>
+    :root { --ink:#192e27; --muted:#50665e; --line:#cfdbd5; --green:#173c32; --ok:#067647; --bad:#b42318; --warn:#9a6700; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#f2f5f0; color:var(--ink); }
+    nav { display:flex; gap:16px; padding:14px 24px; background:var(--green); }
+    nav a { color:#d5e4db; text-decoration:none; font-size:14px; }
+    nav a:hover { color:#fff; text-decoration:underline; }
+    main { max-width:960px; margin:0 auto; padding:28px 20px 60px; }
+    h1 { font-size:28px; margin:0 0 6px; }
+    .subtitle { color:var(--muted); margin:0 0 20px; }
+    #open { min-height:44px; padding:0 22px; font-size:15px; font-weight:700; color:#fff; background:#1f6feb; border:0; border-radius:8px; cursor:pointer; }
+    #open:disabled { opacity:.6; cursor:wait; }
+    #profile { margin:18px 0; }
+    #profile ol { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 18px 18px 38px; font-size:15px; line-height:2; }
+    #profile .profile-error { background:#fef3f2; border:1px solid #f3c2bd; color:var(--bad); border-radius:10px; padding:14px 16px; font-size:14px; line-height:1.8; }
+    .atlas-panel { margin-top:26px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+    .atlas-panel h2 { font-size:19px; margin:0 0 6px; color:var(--green); }
+    .atlas-panel .panel-hint { margin:0 0 12px; font-size:13px; color:var(--muted); line-height:1.7; }
+    .atlas-summary { font-size:13px; color:var(--ink); background:#e6ede7; border-radius:8px; padding:10px 12px; margin:0 0 14px; line-height:1.8; }
+    .atlas-evidence-list { display:flex; flex-direction:column; gap:12px; }
+    .ev-card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; background:#fcfdfc; }
+    .ev-card.is-failure { border-left:5px solid #d92d20; background:#fffafa; }
+    .ev-card.is-success { border-left:5px solid #1f9d6b; background:#f7fdf9; }
+    .ev-card-head { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+    .ev-id { font-family:ui-monospace,monospace; font-weight:700; font-size:13px; color:var(--green); }
+    .ev-badge { font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; }
+    .ev-badge.bad { background:#fee4e2; color:var(--bad); }
+    .ev-badge.ok { background:#d1fadf; color:var(--ok); }
+    .ev-badge.unknown { background:#e4e7ec; color:#475467; }
+    .ev-time { font-size:12px; color:var(--muted); }
+    .ev-grid { display:grid; grid-template-columns:120px 1fr; gap:4px 12px; margin:0 0 8px; }
+    .ev-grid dt { font-size:12px; color:var(--muted); }
+    .ev-grid dd { margin:0; font-size:13px; line-height:1.6; word-break:break-all; }
+    .ev-reason { font-size:13px; line-height:1.7; margin:6px 0; }
+    .ev-preview { background:#1e293b; color:#e2e8f0; border-radius:8px; padding:10px 12px; font-size:11.5px; line-height:1.6; white-space:pre-wrap; word-break:break-all; max-height:150px; overflow:auto; margin:8px 0; font-family:ui-monospace,monospace; }
+    .ev-mime { background:#fef3f2; border:1px dashed #e08a80; border-radius:8px; padding:8px 10px; color:#912018; font-size:12.5px; line-height:1.6; margin:8px 0 0; }
+    .atlas-retest { margin-top:14px; border-top:1px dashed var(--line); padding-top:12px; display:flex; flex-direction:column; gap:8px; }
+    .rt-line { font-size:12.5px; line-height:1.8; background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+    .rt-line .rt-id { font-family:ui-monospace,monospace; font-weight:700; color:var(--green); }
+    .atlas-sync-links { margin-top:14px; display:flex; gap:14px; flex-wrap:wrap; }
+    .atlas-link { color:#1f6feb; font-size:14px; text-decoration:none; font-weight:600; }
+    .atlas-link:hover { text-decoration:underline; }
+    .empty-evidence { font-size:13px; color:var(--muted); padding:10px 0; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/">返回工作台</a>
+    <a href="/bundle#atlas-review" data-testid="atlas-nav-checklist">资源捆包复核清单</a>
+  </nav>
+  <main>
+    <h1>现场路线图册</h1>
+    <p class="subtitle">北岭步道 · 三段观察路线</p>
+    <button id="open" type="button" data-testid="atlas-open-profile">查看沿线剖面</button>
+    <section id="profile" aria-live="polite" data-testid="atlas-profile-output"></section>
+
+    <section id="atlas-evidence" class="atlas-panel" aria-live="polite" data-testid="atlas-evidence-panel">
+      <h2>图册资源证据（实际响应判定）</h2>
+      <p class="panel-hint">
+        只有点击「查看沿线剖面」时才会请求并传输 <code>./profile.js</code> 分片，打开本页不会预取。
+        判定依据是浏览器拿到的<strong>实际响应</strong>：HTTP 状态码、Content-Type（模块 MIME）与响应体内容；
+        HTTP 200 但返回整页 HTML 的兜底响应会被判定为失败，并把错误证据同步到资源捆包复核清单。
+      </p>
+      <p id="atlas-evidence-summary" class="atlas-summary" data-testid="atlas-evidence-summary"></p>
+      <div id="atlas-evidence-list" class="atlas-evidence-list" data-testid="atlas-evidence-list"></div>
+      <div id="atlas-retest-summary" class="atlas-retest" data-testid="atlas-retest-summary"></div>
+      <div class="atlas-sync-links">
+        <a class="atlas-link" href="/bundle#atlas-review" data-testid="goto-bundle-checklist">前往资源捆包复核清单（与本失败面板条目一致）→</a>
+        <a class="atlas-link" href="/">返回性能剖析工作台</a>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./desk.js"></script>
+</body>
+</html>
